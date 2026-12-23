@@ -173,6 +173,12 @@ public:
 private:
   void on_imu(const sensor_msgs::msg::Imu & msg)
   {
+    // IMUSensorBroadcaster publishes NaN while the IMU is down. It would stay in the filter
+    // for ever, so it must not get there.
+    if (!std::isfinite(msg.angular_velocity.x)) {
+      return;
+    }
+
     auto calibrated = msg;
     if (enable_calibration_) {
       calibrated.angular_velocity.x = msg.angular_velocity.x - calibration_.gyro_bias_x;
