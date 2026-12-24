@@ -1,5 +1,6 @@
 #include <ament_index_cpp/get_package_share_directory.hpp>
 #include <rclcpp/rclcpp.hpp>
+#include <rclcpp_components/register_node_macro.hpp>
 #include <sensor_msgs/msg/imu.hpp>
 #include <sensor_msgs/msg/magnetic_field.hpp>
 
@@ -130,11 +131,16 @@ std::pair<double, double> rotate_xy(
   return {c * x - s * y, s * x + c * y};
 }
 
+}  // namespace
+
+namespace sura_imu
+{
+
 class CalibrationFilterNode : public rclcpp::Node
 {
 public:
-  CalibrationFilterNode()
-  : Node("sura_imu_calibration_filter")
+  explicit CalibrationFilterNode(const rclcpp::NodeOptions & options)
+  : Node("sura_imu_calibration_filter", options)
   {
     declare_parameter<std::string>("input_imu_topic", "/imu_broadcaster/imu");
     declare_parameter<std::string>("input_mag_topic", "/magnetometer_broadcaster/mag");
@@ -208,12 +214,6 @@ private:
   rclcpp::Subscription<sensor_msgs::msg::MagneticField>::SharedPtr mag_sub_;
 };
 
-}  // namespace
+}  // namespace sura_imu
 
-int main(int argc, char ** argv)
-{
-  rclcpp::init(argc, argv);
-  rclcpp::spin(std::make_shared<CalibrationFilterNode>());
-  rclcpp::shutdown();
-  return 0;
-}
+RCLCPP_COMPONENTS_REGISTER_NODE(sura_imu::CalibrationFilterNode)
